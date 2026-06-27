@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ابزار پیشرفته ویرایش و خروجی متن</title>
+
+<!-- اضافه کردن کتابخانه docx برای ساخت فایل واقعی ورد -->
+<script src="https://unpkg.com/docx@7.3.0/build/index.js"></script>
+
+<style>
+    /* تنظیمات پایه و فونت */
+    @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css');
+
+    body {
+        font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+        background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .container {
+        background: #ffffff;
+        width: 100%;
+        max-width: 800px;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    h2 {
+        margin: 0 0 20px 0;
+        color: #1f2937;
+        font-size: 22px;
+        text-align: center;
+        font-weight: 700;
+    }
+
+    /* نوار ابزار بالا */
+    .toolbar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 15px;
+        background: #f9fafb;
+        padding: 10px;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        flex-wrap: wrap;
+    }
+
+    .icon-btn {
+        background: white;
+        border: 1px solid #d1d5db;
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-family: inherit;
+        color: #4b5563;
+        transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+        background: #f3f4f6;
+        border-color: #9ca3af;
+        transform: translateY(-1px);
+    }
+
+    .icon-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+    }
+
+    /* باکس متن */
+    textarea {
+        width: 100%;
+        height: 300px;
+        padding: 18px;
+        border-radius: 14px;
+        border: 2px solid #e5e7eb;
+        font-size: 16px;
+        line-height: 1.8;
+        resize: vertical;
+        outline: none;
+        box-sizing: border-box;
+        transition: all 0.3s;
+        direction: rtl;
+        text-align: right;
+        font-family: inherit;
+        background: #fafafa;
+        color: #1f2937;
+    }
+
+    textarea:focus {
+        border-color: #6366f1;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+
+    /* افکت هنگام کشیدن فایل روی باکس (Drag & Drop) */
+    textarea.drag-over {
+        border-color: #10b981 !important;
+        background: #ecfdf5 !important;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2) !important;
+    }
+
+    /* نوار تنظیمات خروجی پایین */
+    .bottom-controls {
+        margin-top: 20px;
+        display: flex;
+        gap: 15px;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        background: #f9fafb;
+        padding: 15px;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .input-group {
+        display: flex;
+        gap: 10px;
+        flex: 1;
+        min-width: 250px;
+    }
+
+    input, select {
+        padding: 10px 15px;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        font-size: 14px;
+        font-family: inherit;
+        outline: none;
+        transition: 0.2s;
+    }
+
+    input:focus, select:focus {
+        border-color: #6366f1;
+    }
+
+    input {
+        flex: 1;
+    }
+
+    /* دکمه دانلود */
+    .download-btn {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: inherit;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .download-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(99, 102, 241, 0.4);
+    }
+
+    .download-btn svg {
+        width: 18px;
+        height: 18px;
+        fill: white;
+    }
+
+    .info {
+        margin-top: 15px;
+        font-size: 12px;
+        color: #6b7280;
+        text-align: center;
+    }
+
+    .divider {
+        width: 1px;
+        background: #d1d5db;
+        margin: 0 5px;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>ویرایشگر و خروجی‌ساز متن</h2>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <button class="icon-btn" onclick="undo()" title="بازگردانی (Undo)">
+            <svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C20.48 10.55 16.84 8 12.5 8z"/></svg>
+            Undo
+        </button>
+        
+        <button class="icon-btn" onclick="redo()" title="انجام مجدد (Redo)">
+            <svg viewBox="0 0 24 24"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.34 0-7.98 2.55-9.47 6.22l2.37.78c1.05-3.19 4.06-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13.5 15H22V6l-3.6 4.6z"/></svg>
+            Redo
+        </button>
+
+        <div class="divider"></div>
+
+        <button class="icon-btn" onclick="pasteText()">
+            <svg viewBox="0 0 24 24"><path d="M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"/></svg>
+            Paste
+        </button>
+
+        <button class="icon-btn" onclick="copyText()">
+            <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+            Copy
+        </button>
+
+        <div class="divider"></div>
+
+        <button class="icon-btn" onclick="setDirection('rtl')">
+            <svg viewBox="0 0 24 24"><path d="M10 10v5h2V4h2v11h2V4h2V2h-8C7.79 2 6 3.79 6 6s1.79 4 4 4zm-2 7v-3l-4 4 4 4v-3h12v-2H8z"/></svg>
+            راست‌چین
+        </button>
+
+        <button class="icon-btn" onclick="setDirection('ltr')">
+            <svg viewBox="0 0 24 24"><path d="M14 10v5h-2V4h-2v11h-2V4H6V2h8c2.21 0 4 1.79 4 4s-1.79 4-4 4zm2 7v-3l4 4-4 4v-3H4v-2h12z"/></svg>
+            چپ‌چین
+        </button>
+
+        <div class="divider"></div>
+
+        <button class="icon-btn" style="color: #ef4444;" onclick="clearText()">
+            <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+            پاک کردن
+        </button>
+    </div>
+
+    <!-- Text Area -->
+    <textarea id="textInput" placeholder="متن خود را تایپ کنید، پیست کنید، یا یک فایل متنی (txt) را در اینجا رها (Drag & Drop) کنید..."></textarea>
+
+    <!-- Bottom Controls -->
+    <div class="bottom-controls">
+        <div class="input-group">
+            <input type="text" id="fileName" placeholder="نام فایل (بدون پسوند)">
+            <select id="format">
+                <option value="docx">Word (.docx)</option>
+                <option value="txt">Text (.txt)</option>
+            </select>
+        </div>
+
+        <button class="download-btn" onclick="downloadFile()">
+            <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            دانلود فایل
+        </button>
+    </div>
+
+    <div class="info">
+        💡 نکته: می‌توانید یک فایل متنی (.txt) را با ماوس بکشید و در کادر بالا رها کنید تا محتوای آن خوانده شود.
+    </div>
+</div>
+
+<script>
+    const textarea = document.getElementById("textInput");
+    const fileNameInput = document.getElementById("fileName");
+    let currentDirection = 'rtl';
+
+    // -----------------------------------------------------
+    // سیستم DRAG & DROP (کشیدن و رها کردن فایل)
+    // -----------------------------------------------------
+    
+    // جلوگیری از رفتار پیش‌فرض مرورگر (باز کردن فایل در تب جدید)
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        textarea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    // اضافه کردن افکت گرافیکی هنگام کشیدن فایل روی کادر
+    ['dragenter', 'dragover'].forEach(eventName => {
+        textarea.addEventListener(eventName, () => {
+            textarea.classList.add('drag-over');
+        }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        textarea.addEventListener(eventName, () => {
+            textarea.classList.remove('drag-over');
+        }, false);
+    });
+
+    // عملیات رها کردن فایل
+    textarea.addEventListener('drop', (e) => {
+        let dt = e.dataTransfer;
+        let files = dt.files;
+
+        if (files.length > 0) {
+            let file = files[0];
+            
+            // بررسی اینکه فایل متنی باشد
+            if (file.type === "text/plain" || file.name.endsWith(".txt")) {
+                let reader = new FileReader();
+                reader.onload = function(event) {
+                    textarea.value = event.target.result;
+                    textarea.dispatchEvent(new Event('input')); // ثبت در تاریخچه Undo
+                    
+                    // استخراج نام فایل و قرار دادن آن در کادر "نام فایل"
+                    let nameWithoutExtension = file.name.replace(/\.[^/.]+$/, "");
+                    fileNameInput.value = nameWithoutExtension;
+                };
+                reader.readAsText(file, "UTF-8"); // خواندن فایل با فرمت استاندارد فارسی
+            } else {
+                alert("لطفاً فقط فایل‌های متنی ساده (txt) را رها کنید.");
+            }
+        }
+    }, false);
+
+
+    // -----------------------------------------------------
+    // سیستم Undo / Redo
+    // -----------------------------------------------------
+    let history = [""];
+    let historyIndex = 0;
+
+    textarea.addEventListener('input', () => {
+        const val = textarea.value;
+        if (val !== history[historyIndex]) {
+            history = history.slice(0, historyIndex + 1);
+            history.push(val);
+            historyIndex++;
+        }
+    });
+
+    function undo() {
+        if (historyIndex > 0) {
+            historyIndex--;
+            textarea.value = history[historyIndex];
+        }
+    }
+
+    function redo() {
+        if (historyIndex < history.length - 1) {
+            historyIndex++;
+            textarea.value = history[historyIndex];
+        }
+    }
+
+    // -----------------------------------------------------
+    // دکمه‌های کپی و پیست و پاک کردن
+    // -----------------------------------------------------
+    async function pasteText() {
+        try {
+            let text = await navigator.clipboard.readText();
+            textarea.value += text;
+            textarea.dispatchEvent(new Event('input')); 
+        } catch {
+            alert("مرورگر اجازه دسترسی به کلیپ‌بورد را نداد.");
+        }
+    }
+
+    function copyText() {
+        textarea.select();
+        document.execCommand("copy");
+        alert("متن کپی شد!");
+    }
+
+    function clearText() {
+        if(confirm("آیا مطمئن هستید که می‌خواهید متن را پاک کنید؟")) {
+            textarea.value = "";
+            textarea.dispatchEvent(new Event('input'));
+        }
+    }
+
+    // -----------------------------------------------------
+    // تغییر جهت متن (RTL / LTR)
+    // -----------------------------------------------------
+    function setDirection(dir) {
+        currentDirection = dir;
+        textarea.style.direction = dir;
+        textarea.style.textAlign = dir === 'rtl' ? "right" : "left";
+    }
+
+    // -----------------------------------------------------
+    // سیستم دانلود و خروجی (TXT و DOCX)
+    // -----------------------------------------------------
+    async function downloadFile() {
+        let text = textarea.value;
+        let format = document.getElementById("format").value;
+        let name = document.getElementById("fileName").value.trim() || "Sanad_Matni";
+
+        if (text.trim() === "") {
+            alert("لطفاً ابتدا متنی وارد کنید!");
+            return;
+        }
+
+        if (format === "txt") {
+            let blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+            saveBlob(blob, name + ".txt");
+        } 
+        else if (format === "docx") {
+            if (typeof docx === 'undefined') {
+                alert("کتابخانه سازنده ورد هنوز لود نشده است. لطفاً به اینترنت متصل باشید.");
+                return;
+            }
+
+            const { Document, Packer, Paragraph, TextRun, AlignmentType } = docx;
+
+            const paragraphs = text.split('\n').map(line => {
+                return new Paragraph({
+                    children: [
+                        new TextRun({
+                            text: line,
+                            rightToLeft: currentDirection === 'rtl',
+                            font: "Tahoma"
+                        })
+                    ],
+                    bidirectional: currentDirection === 'rtl',
+                    alignment: currentDirection === 'rtl' ? AlignmentType.RIGHT : AlignmentType.LEFT
+                });
+            });
+
+            const doc = new Document({
+                sections: [{
+                    properties: {},
+                    children: paragraphs
+                }]
+            });
+
+            Packer.toBlob(doc).then(blob => {
+                saveBlob(blob, name + ".docx");
+            }).catch(err => {
+                alert("خطایی در ساخت فایل ورد رخ داد: " + err.message);
+            });
+        }
+    }
+
+    function saveBlob(blob, filename) {
+        let link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+    }
+</script>
+
+</body>
+</html>
