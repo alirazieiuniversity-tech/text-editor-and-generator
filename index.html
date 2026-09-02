@@ -27,7 +27,7 @@
     .container {
         background: #ffffff;
         width: 100%;
-        max-width: 800px;
+        max-width: 850px;
         padding: 30px;
         border-radius: 20px;
         box-shadow: 0 20px 40px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
@@ -51,6 +51,7 @@
         border-radius: 12px;
         border: 1px solid #e5e7eb;
         flex-wrap: wrap;
+        align-items: center;
     }
 
     .icon-btn {
@@ -72,6 +73,18 @@
         background: #f3f4f6;
         border-color: #9ca3af;
         transform: translateY(-1px);
+    }
+
+    .icon-btn.merge-btn-tool {
+        background: #eef2ff;
+        border-color: #c7d2fe;
+        color: #4f46e5;
+        font-weight: 600;
+    }
+
+    .icon-btn.merge-btn-tool:hover {
+        background: #e0e7ff;
+        border-color: #818cf8;
     }
 
     .icon-btn svg {
@@ -106,7 +119,6 @@
         box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
     }
 
-    /* افکت هنگام کشیدن فایل روی باکس (Drag & Drop) */
     textarea.drag-over {
         border-color: #10b981 !important;
         background: #ecfdf5 !important;
@@ -131,7 +143,7 @@
         display: flex;
         gap: 10px;
         flex: 1;
-        min-width: 250px;
+        min-width: 280px;
     }
 
     input, select {
@@ -152,7 +164,6 @@
         flex: 1;
     }
 
-    /* دکمه دانلود */
     .download-btn {
         background: linear-gradient(135deg, #6366f1, #4f46e5);
         color: white;
@@ -191,9 +202,256 @@
     .divider {
         width: 1px;
         background: #d1d5db;
-        margin: 0 5px;
+        height: 24px;
+        margin: 0 4px;
     }
 
+    /* -----------------------------------------------------
+       پنجره ادغام فایل‌ها (Modal Popup)
+    ----------------------------------------------------- */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(15, 23, 42, 0.5);
+        backdrop-filter: blur(5px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-card {
+        background: #ffffff;
+        width: 100%;
+        max-width: 650px;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        display: flex;
+        flex-direction: column;
+        max-height: 90vh;
+        animation: modalFadeIn 0.25s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+        from { opacity: 0; transform: translateY(15px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #f3f4f6;
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        font-size: 18px;
+        color: #1f2937;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .close-modal-btn {
+        background: transparent;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #9ca3af;
+        line-height: 1;
+        transition: 0.2s;
+    }
+
+    .close-modal-btn:hover {
+        color: #ef4444;
+    }
+
+    /* ناحیه آپلود */
+    .drop-zone {
+        border: 2px dashed #cbd5e1;
+        border-radius: 14px;
+        padding: 25px;
+        text-align: center;
+        background: #f8fafc;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .drop-zone:hover, .drop-zone.drag-active {
+        border-color: #6366f1;
+        background: #eef2ff;
+    }
+
+    .drop-zone svg {
+        width: 40px;
+        height: 40px;
+        fill: #6366f1;
+        margin-bottom: 8px;
+    }
+
+    .drop-zone p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    /* لیست فایل‌ها با قابلیت درگ */
+    .file-list-container {
+        flex: 1;
+        overflow-y: auto;
+        margin: 15px 0;
+        padding-left: 5px;
+        max-height: 250px;
+    }
+
+    .file-item {
+        display: flex;
+        align-items: center;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        padding: 10px 14px;
+        border-radius: 12px;
+        margin-bottom: 8px;
+        cursor: grab;
+        transition: all 0.2s;
+        gap: 12px;
+    }
+
+    .file-item:active {
+        cursor: grabbing;
+    }
+
+    .file-item.dragging {
+        opacity: 0.4;
+        background: #f1f5f9;
+        border: 2px dashed #6366f1;
+    }
+
+    .drag-handle {
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+    }
+
+    .order-badge {
+        background: #e0e7ff;
+        color: #4338ca;
+        padding: 3px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        min-width: 55px;
+        text-align: center;
+    }
+
+    .file-name {
+        flex: 1;
+        font-size: 13px;
+        color: #334155;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        direction: ltr;
+        text-align: right;
+    }
+
+    .file-size {
+        font-size: 11px;
+        color: #94a3b8;
+    }
+
+    .remove-file-btn {
+        background: transparent;
+        border: none;
+        color: #ef4444;
+        cursor: pointer;
+        padding: 4px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        transition: 0.2s;
+    }
+
+    .remove-file-btn:hover {
+        background: #fee2e2;
+    }
+
+    .empty-state {
+        text-align: center;
+        color: #94a3b8;
+        padding: 20px;
+        font-size: 13px;
+    }
+
+    /* تنظیمات پایین مودال */
+    .modal-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        border-top: 1px solid #f3f4f6;
+        padding-top: 15px;
+    }
+
+    .modal-options {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-size: 13px;
+        color: #475569;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .btn-secondary {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-family: inherit;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .btn-secondary:hover {
+        background: #e2e8f0;
+    }
+
+    .btn-primary {
+        background: #6366f1;
+        color: white;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-family: inherit;
+        cursor: pointer;
+        font-weight: 700;
+        box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
+        transition: 0.2s;
+    }
+
+    .btn-primary:hover {
+        background: #4f46e5;
+    }
 </style>
 </head>
 <body>
@@ -203,6 +461,13 @@
 
     <!-- Toolbar -->
     <div class="toolbar">
+        <button class="icon-btn merge-btn-tool" onclick="openMergeModal()" title="ادغام چند فایل متنی">
+            <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12zm-7-2h2v-3h3V9h-3V6h-2v3H9v2h3z"/></svg>
+            ادغام فایل‌ها (Merge)
+        </button>
+
+        <div class="divider"></div>
+
         <button class="icon-btn" onclick="undo()" title="بازگردانی (Undo)">
             <svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C20.48 10.55 16.84 8 12.5 8z"/></svg>
             Undo
@@ -246,7 +511,7 @@
     </div>
 
     <!-- Text Area -->
-    <textarea id="textInput" placeholder="متن خود را تایپ کنید، پیست کنید، یا یک فایل متنی (txt) را در اینجا رها (Drag & Drop) کنید..."></textarea>
+    <textarea id="textInput" placeholder="متن خود را تایپ کنید، پیست کنید، یا یک فایل متنی (txt, md, ...) را در اینجا رها کنید..."></textarea>
 
     <!-- Bottom Controls -->
     <div class="bottom-controls">
@@ -254,6 +519,7 @@
             <input type="text" id="fileName" placeholder="نام فایل (بدون پسوند)">
             <select id="format">
                 <option value="docx">Word (.docx)</option>
+                <option value="md">Markdown (.md) - مناسب AI</option>
                 <option value="txt">Text (.txt)</option>
             </select>
         </div>
@@ -265,7 +531,51 @@
     </div>
 
     <div class="info">
-        💡 نکته: می‌توانید یک فایل متنی (.txt) را با ماوس بکشید و در کادر بالا رها کنید تا محتوای آن خوانده شود.
+        💡 نکته: فرمت <b>Markdown (.md)</b> ساختار متن‌ها و کدهای برنامه‌نویسی را با بهترین کیفیت برای تحلیل در هوش‌های مصنوعی مثل ChatGPT و Claude حفظ می‌کند.
+    </div>
+</div>
+
+<!-- پنجره ادغام فایل‌ها (Modal) -->
+<div class="modal-overlay" id="mergeModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>
+                <svg style="width: 20px; height: 20px; fill: #6366f1;" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+                ادغام و مرتب‌سازی فایل‌ها
+            </h3>
+            <button class="close-modal-btn" onclick="closeMergeModal()">&times;</button>
+        </div>
+
+        <!-- دراپ زون داخل مدال -->
+        <div class="drop-zone" id="modalDropZone" onclick="document.getElementById('modalFileInput').click()">
+            <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+            <div style="font-weight: 700; color: #334155; font-size: 14px;">فایل‌ها را به اینجا بکشید یا برای انتخاب کلیک کنید</div>
+            <p>پشتیبانی از فرمت‌های md, txt, json, csv, log و سایر فایل‌های متنی</p>
+            <input type="file" id="modalFileInput" multiple style="display: none;" accept=".txt,.md,.json,.csv,.js,.html,.css,.py,.log,text/*">
+        </div>
+
+        <!-- لیست فایل‌ها -->
+        <div class="file-list-container" id="fileListContainer">
+            <div class="empty-state" id="emptyState">هنوز فایلی اضافه نشده است. فایل‌های خود را اضافه کنید تا ترتیب آن‌ها را مشخص کنید.</div>
+        </div>
+
+        <!-- فوتر مودال -->
+        <div class="modal-footer">
+            <div class="modal-options">
+                <span>جداکننده بین فایل‌ها:</span>
+                <select id="mergeSeparator" style="padding: 6px 12px; font-size: 13px;">
+                    <option value="markdown">تیتر مارک‌داون (### نام فایل)</option>
+                    <option value="line">خط تیره جداکننده (---)</option>
+                    <option value="newline">فقط ۲ خط خالی</option>
+                    <option value="none">بدون فاصله (چسبیده)</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="clearMergeList()">پاکسازی لیست</button>
+                <button class="btn-primary" onclick="executeMerge()">ادغام و انتقال به ویرایشگر</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -275,10 +585,8 @@
     let currentDirection = 'rtl';
 
     // -----------------------------------------------------
-    // سیستم DRAG & DROP (کشیدن و رها کردن فایل)
+    // مدیریت DRAG & DROP روی ویرایشگر اصلی
     // -----------------------------------------------------
-    
-    // جلوگیری از رفتار پیش‌فرض مرورگر (باز کردن فایل در تب جدید)
     ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
         textarea.addEventListener(eventName, preventDefaults, false);
     });
@@ -288,45 +596,28 @@
         e.stopPropagation();
     }
 
-    // اضافه کردن افکت گرافیکی هنگام کشیدن فایل روی کادر
     ['dragenter', 'dragover'].forEach(eventName => {
-        textarea.addEventListener(eventName, () => {
-            textarea.classList.add('drag-over');
-        }, false);
+        textarea.addEventListener(eventName, () => textarea.classList.add('drag-over'), false);
     });
 
     ['dragleave', 'drop'].forEach(eventName => {
-        textarea.addEventListener(eventName, () => {
-            textarea.classList.remove('drag-over');
-        }, false);
+        textarea.addEventListener(eventName, () => textarea.classList.remove('drag-over'), false);
     });
 
-    // عملیات رها کردن فایل
     textarea.addEventListener('drop', (e) => {
-        let dt = e.dataTransfer;
-        let files = dt.files;
-
+        let files = e.dataTransfer.files;
         if (files.length > 0) {
             let file = files[0];
-            
-            // بررسی اینکه فایل متنی باشد
-            if (file.type === "text/plain" || file.name.endsWith(".txt")) {
-                let reader = new FileReader();
-                reader.onload = function(event) {
-                    textarea.value = event.target.result;
-                    textarea.dispatchEvent(new Event('input')); // ثبت در تاریخچه Undo
-                    
-                    // استخراج نام فایل و قرار دادن آن در کادر "نام فایل"
-                    let nameWithoutExtension = file.name.replace(/\.[^/.]+$/, "");
-                    fileNameInput.value = nameWithoutExtension;
-                };
-                reader.readAsText(file, "UTF-8"); // خواندن فایل با فرمت استاندارد فارسی
-            } else {
-                alert("لطفاً فقط فایل‌های متنی ساده (txt) را رها کنید.");
-            }
+            let reader = new FileReader();
+            reader.onload = function(event) {
+                textarea.value = event.target.result;
+                textarea.dispatchEvent(new Event('input'));
+                let nameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+                fileNameInput.value = nameWithoutExt;
+            };
+            reader.readAsText(file, "UTF-8");
         }
-    }, false);
-
+    });
 
     // -----------------------------------------------------
     // سیستم Undo / Redo
@@ -358,7 +649,7 @@
     }
 
     // -----------------------------------------------------
-    // دکمه‌های کپی و پیست و پاک کردن
+    // ابزارهای متفرقه ویرایشگر
     // -----------------------------------------------------
     async function pasteText() {
         try {
@@ -366,7 +657,7 @@
             textarea.value += text;
             textarea.dispatchEvent(new Event('input')); 
         } catch {
-            alert("مرورگر اجازه دسترسی به کلیپ‌بورد را نداد.");
+            alert("دسترسی به کلیپ‌بورد امکان‌پذیر نیست.");
         }
     }
 
@@ -383,9 +674,6 @@
         }
     }
 
-    // -----------------------------------------------------
-    // تغییر جهت متن (RTL / LTR)
-    // -----------------------------------------------------
     function setDirection(dir) {
         currentDirection = dir;
         textarea.style.direction = dir;
@@ -393,12 +681,12 @@
     }
 
     // -----------------------------------------------------
-    // سیستم دانلود و خروجی (TXT و DOCX)
+    // سیستم دانلود خروجی (TXT / MD / DOCX)
     // -----------------------------------------------------
     async function downloadFile() {
         let text = textarea.value;
         let format = document.getElementById("format").value;
-        let name = document.getElementById("fileName").value.trim() || "Sanad_Matni";
+        let name = document.getElementById("fileName").value.trim() || "document";
 
         if (text.trim() === "") {
             alert("لطفاً ابتدا متنی وارد کنید!");
@@ -409,9 +697,13 @@
             let blob = new Blob([text], { type: "text/plain;charset=utf-8" });
             saveBlob(blob, name + ".txt");
         } 
+        else if (format === "md") {
+            let blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+            saveBlob(blob, name + ".md");
+        } 
         else if (format === "docx") {
             if (typeof docx === 'undefined') {
-                alert("کتابخانه سازنده ورد هنوز لود نشده است. لطفاً به اینترنت متصل باشید.");
+                alert("کتابخانه سازنده ورد لود نشده است.");
                 return;
             }
 
@@ -441,7 +733,7 @@
             Packer.toBlob(doc).then(blob => {
                 saveBlob(blob, name + ".docx");
             }).catch(err => {
-                alert("خطایی در ساخت فایل ورد رخ داد: " + err.message);
+                alert("خطا در ساخت ورد: " + err.message);
             });
         }
     }
@@ -454,6 +746,195 @@
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(link.href);
+    }
+
+    // -----------------------------------------------------
+    // سیستم کامل ادغام فایل‌ها (Merge Modal Logic)
+    // -----------------------------------------------------
+    let mergeFilesList = [];
+    const mergeModal = document.getElementById('mergeModal');
+    const modalDropZone = document.getElementById('modalDropZone');
+    const modalFileInput = document.getElementById('modalFileInput');
+    const fileListContainer = document.getElementById('fileListContainer');
+    const emptyState = document.getElementById('emptyState');
+
+    const persianRanks = ["اول", "دوم", "سوم", "چهارم", "پنجم", "ششم", "هفتم", "هشتم", "نهم", "دهم", 
+                          "یازدهم", "دوازدهم", "سیزدهم", "چهاردهم", "پانزدهم", "شانزدهم", "هفدهم", "هجدهم", "نوزدهم", "بیستم"];
+
+    function getRankName(index) {
+        return persianRanks[index] || `شماره ${index + 1}`;
+    }
+
+    function openMergeModal() {
+        mergeModal.classList.add('active');
+    }
+
+    function closeMergeModal() {
+        mergeModal.classList.remove('active');
+    }
+
+    ['dragenter', 'dragover'].forEach(name => {
+        modalDropZone.addEventListener(name, (e) => {
+            preventDefaults(e);
+            modalDropZone.classList.add('drag-active');
+        }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(name => {
+        modalDropZone.addEventListener(name, (e) => {
+            preventDefaults(e);
+            modalDropZone.classList.remove('drag-active');
+        }, false);
+    });
+
+    modalDropZone.addEventListener('drop', (e) => {
+        handleFiles(e.dataTransfer.files);
+    });
+
+    modalFileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+        modalFileInput.value = '';
+    });
+
+    function handleFiles(files) {
+        if (!files.length) return;
+
+        Array.from(files).forEach(file => {
+            let reader = new FileReader();
+            reader.onload = (e) => {
+                mergeFilesList.push({
+                    id: 'file_' + Math.random().toString(36).substr(2, 9),
+                    name: file.name,
+                    size: (file.size / 1024).toFixed(1) + ' KB',
+                    content: e.target.result
+                });
+                renderFileList();
+            };
+            reader.readAsText(file, "UTF-8");
+        });
+    }
+
+    function renderFileList() {
+        if (mergeFilesList.length === 0) {
+            fileListContainer.innerHTML = '';
+            fileListContainer.appendChild(emptyState);
+            emptyState.style.display = 'block';
+            return;
+        }
+
+        emptyState.style.display = 'none';
+        fileListContainer.innerHTML = '';
+
+        mergeFilesList.forEach((file, index) => {
+            const item = document.createElement('div');
+            item.className = 'file-item';
+            item.draggable = true;
+            item.dataset.index = index;
+
+            item.innerHTML = `
+                <div class="drag-handle" title="بکشید تا جابجا شود">
+                    <svg style="width: 16px; height: 16px; fill: currentColor;" viewBox="0 0 24 24"><path d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </div>
+                <div class="order-badge">${getRankName(index)}</div>
+                <div class="file-name" title="${file.name}">${file.name}</div>
+                <div class="file-size">${file.size}</div>
+                <button class="remove-file-btn" onclick="removeMergeFile(${index})" title="حذف این فایل">
+                    <svg style="width: 16px; height: 16px; fill: currentColor;" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                </button>
+            `;
+
+            item.addEventListener('dragstart', handleDragStart);
+            item.addEventListener('dragover', handleDragOver);
+            item.addEventListener('drop', handleDrop);
+            item.addEventListener('dragend', handleDragEnd);
+
+            fileListContainer.appendChild(item);
+        });
+    }
+
+    let dragSrcEl = null;
+
+    function handleDragStart(e) {
+        dragSrcEl = this;
+        this.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleDragOver(e) {
+        if (e.preventDefault) e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        return false;
+    }
+
+    function handleDrop(e) {
+        if (e.stopPropagation) e.stopPropagation();
+        if (dragSrcEl !== this) {
+            let srcIndex = parseInt(dragSrcEl.dataset.index);
+            let targetIndex = parseInt(this.dataset.index);
+
+            const movedItem = mergeFilesList.splice(srcIndex, 1)[0];
+            mergeFilesList.splice(targetIndex, 0, movedItem);
+
+            renderFileList();
+        }
+        return false;
+    }
+
+    function handleDragEnd() {
+        this.classList.remove('dragging');
+    }
+
+    function removeMergeFile(index) {
+        mergeFilesList.splice(index, 1);
+        renderFileList();
+    }
+
+    function clearMergeList() {
+        if (mergeFilesList.length > 0 && confirm("تمام فایل‌ها از لیست حذف شوند؟")) {
+            mergeFilesList = [];
+            renderFileList();
+        }
+    }
+
+    function executeMerge() {
+        if (mergeFilesList.length === 0) {
+            alert("لطفاً ابتدا حداقل یک فایل اضافه کنید!");
+            return;
+        }
+
+        const separatorType = document.getElementById('mergeSeparator').value;
+        let mergedContent = "";
+
+        mergeFilesList.forEach((file, index) => {
+            let fileText = file.content;
+
+            if (separatorType === 'markdown') {
+                mergedContent += (index === 0 ? "" : "\n\n") + `### ${index + 1}. ${file.name}\n\n` + fileText;
+            } else if (separatorType === 'line') {
+                mergedContent += (index === 0 ? "" : "\n\n----------------------------------------\n\n") + fileText;
+            } else if (separatorType === 'newline') {
+                mergedContent += (index === 0 ? "" : "\n\n") + fileText;
+            } else {
+                mergedContent += fileText;
+            }
+        });
+
+        if (textarea.value.trim() !== "") {
+            if (confirm("آیا فایل‌های ادغام شده به انتهای متن فعلی اضافه شوند؟\n(در صورت انتخاب Cancel، متن فعلی کاملاً جایگزین می‌شود)")) {
+                textarea.value += "\n\n" + mergedContent;
+            } else {
+                textarea.value = mergedContent;
+            }
+        } else {
+            textarea.value = mergedContent;
+        }
+
+        if (!fileNameInput.value) {
+            fileNameInput.value = "merged_dataset";
+        }
+
+        textarea.dispatchEvent(new Event('input'));
+        closeMergeModal();
     }
 </script>
 
